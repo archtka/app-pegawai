@@ -41,11 +41,7 @@
             <input type="number" id="potongan" name="potongan" class="form-control" value="{{ old('potongan', 0) }}" required step="1" min="0">
         </div>
 
-        {{-- 
-          FIELD UNTUK GAJI POKOK & TOTAL GAJI SUDAH DIHAPUS.
-          Controller akan mengambil dan menghitungnya secara otomatis.
-          Inilah yang memperbaiki error 'Out of range' kamu.
-        --}}
+        {{-- Gaji pokok dan total gaji dihitung otomatis di sisi server berdasarkan jabatan karyawan --}}
 
     </div>
 

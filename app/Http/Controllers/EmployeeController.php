@@ -73,16 +73,10 @@ class EmployeeController extends Controller
      */
     public function edit(string $id)
     {
-        // ---- INI ADALAH PERBAIKAN UNTUK ERROR KAMU ----
-        
-        // 1. Ambil data pegawai yang akan diedit
         $employee = Employee::findOrFail($id);
-        
-        // 2. Ambil SEMUA data departemen & jabatan untuk dropdown
         $departments = Department::all();
         $positions = Position::all();
 
-        // 3. Kirimkan SEMUA data ke view
         return view('employees.edit', compact('employee', 'departments', 'positions'));
     }
 

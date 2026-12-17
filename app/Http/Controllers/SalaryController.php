@@ -40,7 +40,7 @@ class SalaryController extends Controller
             return back()->withErrors(['karyawan_id' => 'Karyawan atau jabatan tidak ditemukan.']);
         }
         
-        $gaji_pokok = $employee->position->gaji_pokok; // [cite: 428, 1136]
+        $gaji_pokok = $employee->position->gaji_pokok;
 
         // 3. Ambil data Tunjangan & Potongan dari form
         $tunjangan = (float) $request->tunjangan;
