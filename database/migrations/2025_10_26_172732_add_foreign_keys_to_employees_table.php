@@ -14,14 +14,14 @@ return new class extends Migration
             $table->unsignedBigInteger('jabatan_id')->after('departemen_id'); 
 
             $table->foreign('departemen_id')
-                  ->references('id') 
+                  ->references('id')
                   ->on('departments')
-                  ->onDelete('cascade');
+                  ->restrictOnDelete();
 
             $table->foreign('jabatan_id')
                   ->references('id')
-                  ->on('positions') 
-                  ->onDelete('cascade'); 
+                  ->on('positions')
+                  ->restrictOnDelete(); 
         }); 
     }
 

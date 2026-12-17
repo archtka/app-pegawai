@@ -18,6 +18,16 @@ class Salary extends Model
         'total_gaji',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'gaji_pokok' => 'decimal:2',
+            'tunjangan' => 'decimal:2',
+            'potongan' => 'decimal:2',
+            'total_gaji' => 'decimal:2',
+        ];
+    }
+
     public function employee()
     {
         return $this->belongsTo(Employee::class, 'karyawan_id');

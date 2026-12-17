@@ -19,6 +19,12 @@ class Attendance extends Model
         'status_absensi',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'tanggal' => 'date',
+        ];
+    }
 
     public function employee()
     {

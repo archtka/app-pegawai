@@ -18,10 +18,12 @@ return new class extends Migration
             $table->timestamps(); 
 
            
-            $table->foreign('karyawan_id') 
-                  ->references('id') 
-                  ->on('employees') 
-                  ->onDelete('cascade'); 
+            $table->foreign('karyawan_id')
+                  ->references('id')
+                  ->on('employees')
+                  ->onDelete('cascade');
+
+            $table->unique(['karyawan_id', 'tanggal'], 'attendance_karyawan_tanggal_unique'); 
         }); 
     }
 

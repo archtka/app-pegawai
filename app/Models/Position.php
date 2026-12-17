@@ -11,7 +11,13 @@ class Position extends Model
 
     protected $fillable = ['nama_jabatan', 'gaji_pokok'];
 
-    
+    protected function casts(): array
+    {
+        return [
+            'gaji_pokok' => 'decimal:2',
+        ];
+    }
+
     public function employees()
     {
         return $this->hasMany(Employee::class, 'jabatan_id');
