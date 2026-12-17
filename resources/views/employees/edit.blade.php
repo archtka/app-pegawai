@@ -27,12 +27,12 @@
 
         <div class="form-group">
             <label for="tanggal_lahir" class="form-label">Tanggal Lahir</label>
-            <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="form-control" value="{{ old('tanggal_lahir', $employee->tanggal_lahir) }}">
+            <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="form-control" value="{{ old('tanggal_lahir', $employee->tanggal_lahir?->format('Y-m-d')) }}">
         </div>
 
         <div class="form-group">
             <label for="tanggal_masuk" class="form-label">Tanggal Masuk</label>
-            <input type="date" id="tanggal_masuk" name="tanggal_masuk" class="form-control" value="{{ old('tanggal_masuk', $employee->tanggal_masuk) }}" required>
+            <input type="date" id="tanggal_masuk" name="tanggal_masuk" class="form-control" value="{{ old('tanggal_masuk', $employee->tanggal_masuk?->format('Y-m-d')) }}" required>
         </div>
 
         <div class="form-group">

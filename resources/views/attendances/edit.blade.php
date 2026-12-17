@@ -26,19 +26,19 @@
         {{-- Tanggal --}}
         <div class="form-group">
             <label for="tanggal" class="form-label">Tanggal</label>
-            <input type="date" id="tanggal" name="tanggal" class="form-control" value="{{ old('tanggal', $attendance->tanggal) }}" required>
+            <input type="date" id="tanggal" name="tanggal" class="form-control" value="{{ old('tanggal', $attendance->tanggal?->format('Y-m-d')) }}" required>
         </div>
 
         {{-- Waktu Masuk --}}
         <div class="form-group">
             <label for="waktu_masuk" class="form-label">Waktu Masuk</label>
-            <input type="time" id="waktu_masuk" name="waktu_masuk" class="form-control" value="{{ old('waktu_masuk', $attendance->waktu_masuk) }}">
+            <input type="time" id="waktu_masuk" name="waktu_masuk" class="form-control" value="{{ old('waktu_masuk', $attendance->waktu_masuk ? substr($attendance->waktu_masuk, 0, 5) : '') }}">
         </div>
 
         {{-- Waktu Keluar --}}
         <div class="form-group">
             <label for="waktu_keluar" class="form-label">Waktu Keluar</label>
-            <input type="time" id="waktu_keluar" name="waktu_keluar" class="form-control" value="{{ old('waktu_keluar', $attendance->waktu_keluar) }}">
+            <input type="time" id="waktu_keluar" name="waktu_keluar" class="form-control" value="{{ old('waktu_keluar', $attendance->waktu_keluar ? substr($attendance->waktu_keluar, 0, 5) : '') }}">
         </div>
 
         {{-- Status Absensi --}}

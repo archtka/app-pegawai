@@ -52,6 +52,7 @@
     {{-- Tombol Aksi --}}
     <div class="form-actions" style="justify-content: flex-start;">
         <a href="{{ route('attendances.index') }}" class="btn btn-secondary">Kembali ke Daftar</a>
+        <a href="{{ route('attendances.edit', $attendance->id) }}" class="btn btn-primary">Edit Absensi</a>
     </div>
 
 @endsection
