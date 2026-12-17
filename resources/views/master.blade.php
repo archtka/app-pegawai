@@ -21,6 +21,16 @@
                     <a href="{{ route('salaries.index') }}" class="nav-link {{ request()->routeIs('salaries.*') ? 'active' : '' }}">Gaji</a>
                 </nav>
 
+                @auth
+                <div class="navbar-user-area">
+                    <span class="navbar-username">{{ auth()->user()->name }}</span>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn-logout">Keluar</button>
+                    </form>
+                </div>
+                @endauth
+
                 <div class="navbar-user-dropdown" data-dropdown>
                     <button type="button" class="dropdown-toggle" data-dropdown-toggle aria-expanded="false">
                         Menu &#9662;
@@ -33,6 +43,12 @@
                         <a href="{{ route('positions.index') }}">Jabatan</a>
                         <a href="{{ route('attendances.index') }}">Absensi</a>
                         <a href="{{ route('salaries.index') }}">Gaji</a>
+                        @auth
+                        <form action="{{ route('logout') }}" method="POST" class="dropdown-logout-form">
+                            @csrf
+                            <button type="submit" class="dropdown-logout-btn">Keluar ({{ auth()->user()->name }})</button>
+                        </form>
+                        @endauth
                     </div>
                 </div>
             </div>
