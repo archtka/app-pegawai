@@ -2,82 +2,63 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DepartmentRequest;
 use App\Models\Department;
-use Illuminate\Http\Request;
 
 class DepartmentController extends Controller
 {
-    /**
-     * Menampilkan semua data departemen
-     */
     public function index()
     {
-        // --- PERBAIKAN DI SINI ---
-        // Mengurutkan berdasarkan ID dari kecil ke besar (1, 2, 3)
-        $departments = Department::orderBy('id', 'asc')->paginate(10);
-        
+        $departments = Department::withCount('employees')
+            ->orderBy('id', 'asc')
+            ->paginate(10);
+
         return view('departments.index', compact('departments'));
     }
 
-    /**
-     * Menampilkan form untuk menambah data baru
-     */
     public function create()
     {
         return view('departments.create');
     }
 
-    /**
-     * Menyimpan data baru ke database
-     */
-    public function store(Request $request)
+    public function store(DepartmentRequest $request)
     {
-        $request->validate([
-            'nama_departemen' => 'required|string|max:255|unique:departments',
-        ]);
+        Department::create($request->validated());
 
-        Department::create($request->all());
-
-        return redirect()->route('departments.index');
+        return redirect()->route('departments.index')
+            ->with('success', 'Departemen berhasil ditambahkan.');
     }
 
-    /**
-     * Menampilkan detail satu data departemen
-     */
     public function show(Department $department)
     {
-        // $department sudah otomatis diambil oleh Laravel (Route Model Binding)
+        $department->loadCount('employees');
+
         return view('departments.show', compact('department'));
     }
 
-    /**
-     * Menampilkan form untuk mengedit data
-     */
     public function edit(Department $department)
     {
         return view('departments.edit', compact('department'));
     }
 
-    /**
-     * Memperbarui data di database
-     */
-    public function update(Request $request, Department $department)
+    public function update(DepartmentRequest $request, Department $department)
     {
-        $request->validate([
-            'nama_departemen' => 'required|string|max:255|unique:departments,nama_departemen,' . $department->id,
-        ]);
+        $department->update($request->validated());
 
-        $department->update($request->all());
-
-        return redirect()->route('departments.index');
+        return redirect()->route('departments.index')
+            ->with('success', 'Departemen berhasil diperbarui.');
     }
 
-    /**
-     * Menghapus data dari database
-     */
     public function destroy(Department $department)
     {
+        if ($department->employees()->exists()) {
+            return redirect()->route('departments.index')
+                ->with('error', 'Departemen tidak dapat dihapus karena masih memiliki pegawai.');
+        }
+
         $department->delete();
-        return redirect()->route('departments.index');
+
+        return redirect()->route('departments.index')
+            ->with('success', 'Departemen berhasil dihapus.');
     }
 }

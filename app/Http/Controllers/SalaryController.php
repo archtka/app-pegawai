@@ -2,120 +2,98 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Salary;
+use App\Http\Requests\SalaryRequest;
 use App\Models\Employee;
-use App\Models\Position; // <-- PERBAIKAN: Impor model Position
-use Illuminate\Http\Request;
+use App\Models\Salary;
 
 class SalaryController extends Controller
 {
     public function index()
     {
-        $salaries = Salary::with('employee')->latest()->paginate(10);
+        $salaries = Salary::with(['employee.position'])
+            ->latest('bulan')
+            ->latest('id')
+            ->paginate(10);
+
         return view('salaries.index', compact('salaries'));
     }
 
     public function create()
     {
-        $employees = Employee::all();
+        $employees = Employee::with('position')
+            ->orderBy('nama_lengkap')
+            ->get();
+
         return view('salaries.create', compact('employees'));
     }
 
-    public function store(Request $request)
+    public function store(SalaryRequest $request)
     {
-        // --- PERBAIKAN DI SINI ---
-        // 1. Validasi HANYA input dari user
-        $request->validate([
-            'karyawan_id' => 'required|exists:employees,id',
-            'bulan' => 'required|string|max:10',
-            // Kita hanya validasi tunjangan & potongan. Gaji pokok & total akan dihitung.
-            'tunjangan' => 'required|numeric|min:0|max:99999999.99', // Sesuaikan max dengan DECIMAL(10,2)
-            'potongan' => 'required|numeric|min:0|max:99999999.99',
-        ]);
+        $data = $request->validated();
+        $employee = Employee::with('position')->findOrFail($data['karyawan_id']);
 
-        // 2. Ambil data Gaji Pokok dari Jabatan Karyawan
-        $employee = Employee::with('position')->find($request->karyawan_id);
-        if (!$employee || !$employee->position) {
-            // Tangani jika karyawan/jabatannya tidak ada
-            return back()->withErrors(['karyawan_id' => 'Karyawan atau jabatan tidak ditemukan.']);
-        }
-        
-        $gaji_pokok = $employee->position->gaji_pokok;
+        $gajiPokok = (float) $employee->position->gaji_pokok;
+        $tunjangan = (float) $data['tunjangan'];
+        $potongan = (float) $data['potongan'];
+        $totalGaji = ($gajiPokok + $tunjangan) - $potongan;
 
-        // 3. Ambil data Tunjangan & Potongan dari form
-        $tunjangan = (float) $request->tunjangan;
-        $potongan = (float) $request->potongan;
-
-        // 4. Hitung Total Gaji di server (BUKAN DARI FORM)
-        $total_gaji = ($gaji_pokok + $tunjangan) - $potongan;
-
-        // 5. Simpan ke database
         Salary::create([
-            'karyawan_id' => $request->karyawan_id,
-            'bulan' => $request->bulan,
-            'gaji_pokok' => $gaji_pokok, // <-- Nilai dari server
+            'karyawan_id' => $data['karyawan_id'],
+            'bulan' => $data['bulan'],
+            'gaji_pokok' => $gajiPokok,
             'tunjangan' => $tunjangan,
             'potongan' => $potongan,
-            'total_gaji' => $total_gaji, // <-- Nilai yang sudah dihitung
+            'total_gaji' => $totalGaji,
         ]);
 
-        return redirect()->route('salaries.index');
+        return redirect()->route('salaries.index')
+            ->with('success', 'Data penggajian berhasil ditambahkan.');
     }
 
     public function show(Salary $salary)
     {
-        $salary->load('employee.position'); // Ambil relasi employee & position
+        $salary->load('employee.position');
+
         return view('salaries.show', compact('salary'));
     }
 
     public function edit(Salary $salary)
     {
-        $employees = Employee::all();
+        $employees = Employee::with('position')
+            ->orderBy('nama_lengkap')
+            ->get();
+
         return view('salaries.edit', compact('salary', 'employees'));
     }
 
-    public function update(Request $request, Salary $salary)
+    public function update(SalaryRequest $request, Salary $salary)
     {
-        // --- PERBAIKAN DI SINI (LOGIKA SAMA DENGAN STORE) ---
-        // 1. Validasi
-        $request->validate([
-            'karyawan_id' => 'required|exists:employees,id',
-            'bulan' => 'required|string|max:10',
-            'tunjangan' => 'required|numeric|min:0|max:99999999.99',
-            'potongan' => 'required|numeric|min:0|max:99999999.99',
-        ]);
+        $data = $request->validated();
+        $employee = Employee::with('position')->findOrFail($data['karyawan_id']);
 
-        // 2. Ambil Gaji Pokok baru (jika karyawan berubah)
-        $employee = Employee::with('position')->find($request->karyawan_id);
-        if (!$employee || !$employee->position) {
-            return back()->withErrors(['karyawan_id' => 'Karyawan atau jabatan tidak ditemukan.']);
-        }
+        $gajiPokok = (float) $employee->position->gaji_pokok;
+        $tunjangan = (float) $data['tunjangan'];
+        $potongan = (float) $data['potongan'];
+        $totalGaji = ($gajiPokok + $tunjangan) - $potongan;
 
-        $gaji_pokok = $employee->position->gaji_pokok;
-
-        // 3. Ambil data Tunjangan & Potongan
-        $tunjangan = (float) $request->tunjangan;
-        $potongan = (float) $request->potongan;
-
-        // 4. Hitung Total Gaji
-        $total_gaji = ($gaji_pokok + $tunjangan) - $potongan;
-
-        // 5. Update data
         $salary->update([
-            'karyawan_id' => $request->karyawan_id,
-            'bulan' => $request->bulan,
-            'gaji_pokok' => $gaji_pokok, // <-- Nilai baru
+            'karyawan_id' => $data['karyawan_id'],
+            'bulan' => $data['bulan'],
+            'gaji_pokok' => $gajiPokok,
             'tunjangan' => $tunjangan,
             'potongan' => $potongan,
-            'total_gaji' => $total_gaji, // <-- Nilai baru
+            'total_gaji' => $totalGaji,
         ]);
 
-        return redirect()->route('salaries.index');
+        return redirect()->route('salaries.index')
+            ->with('success', 'Data penggajian berhasil diperbarui.');
     }
 
     public function destroy(Salary $salary)
     {
         $salary->delete();
-        return redirect()->route('salaries.index');
+
+        return redirect()->route('salaries.index')
+            ->with('success', 'Data penggajian berhasil dihapus.');
     }
 }
